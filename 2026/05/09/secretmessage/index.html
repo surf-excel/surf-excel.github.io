@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="Writeup for secret message">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="secret message">
+    <meta property="og:site_name" content="Mihir | surf_excel">
+    <meta property="og:description" content="Writeup for secret message">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://mihir.github.io/2026/05/09/secretmessage/images/scoreboard.png">
+    <meta property="article:published_time" content="2026-05-09T00:00:00.000Z">
+    <meta property="article:modified_time" content="2026-05-09T00:00:00.000Z">
+    <meta property="article:author" content="Mihir">
+    <meta name="twitter:card" content="summary">
+    <title>secret message</title>
+
+    <link rel="shortcut icon" href="/images/1.png">
+    <link rel="icon" type="image/png" href="/images/1.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/1.png">
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+      .writeup-body img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.25rem 0;
+      }
+      .writeup-body pre {
+        overflow-x: auto;
+        padding: 1rem;
+        border-radius: 8px;
+        background: #111;
+        color: #e8e8e8;
+      }
+      .writeup-body code {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+      .writeup-body blockquote {
+        border-left: 4px solid #999;
+        margin: 1rem 0;
+        padding: 0.25rem 1rem;
+        color: #555;
+      }
+    </style>
+</head>
+<body class="max-width mx-auto px3 ltr">
+  <div class="content index py4">
+    <header id="header">
+      <a class="u-url u-uid" href="/">
+        <img id="logo" alt="" class="u-logo" src="/images/1.png" />
+        <div id="title">
+          <h1 class="p-name">Mihir | surf_excel</h1>
+        </div>
+      </a>
+      <div id="nav">
+        <ul>
+          <li class="icon">
+            <a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
+          </li>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/archives/">Writing</a></li>
+          <li><a href="/links/">Links</a></li>
+          <li><a href="/search/">Search</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+      <header>
+        <h1 class="posttitle p-name" itemprop="name headline">secret message</h1>
+        <div class="meta">
+          <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <span class="p-name" itemprop="name">surf_excel</span>
+          </span>
+          <div class="postdate">
+            <time datetime="2026-05-09T00:00:00.000Z" class="dt-published" itemprop="datePublished">2026-05-09</time>
+          </div>
+        </div>
+      </header>
+
+      <div class="content e-content writeup-body" itemprop="articleBody">
+        <p>Hello guys, I am from Team Claude Mythos 5.4. We finished #1 in this CTF, and the team name was chosen a bit ironically because AI usage was banned.</p>
+
+        <p><img src="/2026/05/09/secretmessage/images/scoreboard.png" alt="Scoreboard"></p>
+
+        <h2>Challenge Info</h2>
+        <ul>
+          <li>Challenge name: secret message</li>
+          <li>Category: Cryptography / OSINT</li>
+          <li>Ciphertext: <code>WqkickEqtafjosiidgfhjjcbfzjrcatt</code></li>
+          <li>Flag format: <code>ROBOFEST{**}</code></li>
+        </ul>
+
+        <p><img src="/2026/05/09/secretmessage/images/challenge.jpeg" alt="Challenge screenshot"></p>
+
+        <p>The challenge looked innocent at first. A friend had left a secret message while reading a book on Goodreads on 21 October 2013, and the only hint was:</p>
+
+        <blockquote>
+          <p>That book will help you to crack the code.</p>
+        </blockquote>
+
+        <p>The ciphertext had no symbols, no digits, and no obvious encoding tricks. It looked like a normal classical cipher, but the Goodreads clue and the exact date felt too deliberate to ignore. So this was not just a cipher challenge. It was also an OSINT challenge.</p>
+
+        <h2>Step 1 - Basic Checks</h2>
+        <p>First I normalized the ciphertext:</p>
+        <pre>WQKICKEQTAFJOSIIDGFHJJCBFZJRCATT</pre>
+        <p>Its length is 32 characters, which made a polyalphabetic cipher feel likely.</p>
+        <p>Before jumping into OSINT, I tested the usual quick wins:</p>
+        <ul>
+          <li>Caesar</li>
+          <li>Atbash</li>
+          <li>Affine</li>
+          <li>Rail fence</li>
+          <li>Simple monoalphabetic transforms</li>
+        </ul>
+        <p>None of them gave readable output.</p>
+        <p>The index of coincidence also pointed away from a simple substitution and toward something keyed, so Vigenere became the main candidate.</p>
+
+        <h2>Step 2 - The First Wrong Door</h2>
+        <p>Because the clue mentioned Goodreads, I started with obvious keys:</p>
+        <ul>
+          <li><code>goodreads</code></li>
+          <li><code>book</code></li>
+          <li><code>october</code></li>
+          <li><code>october21</code></li>
+          <li><code>twentyfirstoctober</code></li>
+        </ul>
+        <p>I also tried book titles and author names from a Goodreads blog post dated 21 October 2013, but every attempt failed. No clean plaintext, no flag, just garbage.</p>
+        <p>At that point the question was not whether the clue mattered. It was which book mattered.</p>
+
+        <h2>Step 3 - Going Back to the Exact Date</h2>
+        <p>The key detail was not just Goodreads. It was the date.</p>
+        <p>So I pulled archived Goodreads homepage snapshots from the Wayback Machine for 21 October 2013.</p>
+        <p><img src="/2026/05/09/secretmessage/images/wayback.jpeg" alt="Wayback snapshot"></p>
+        <p>The useful snapshots were:</p>
+        <ul>
+          <li>20131021004242</li>
+          <li>20131021111649</li>
+        </ul>
+        <p>From the visible text on those snapshots, I collected the candidate book titles:</p>
+        <ul>
+          <li>Nudge</li>
+          <li>Traffic</li>
+          <li>Predictably Irrational</li>
+          <li>The Curious Incident of the Dog in the Night-Time</li>
+          <li>How We Decide</li>
+          <li>The Namesake</li>
+          <li>Life of Pi</li>
+          <li>Cloud Atlas</li>
+          <li>A Suitable Boy</li>
+        </ul>
+        <p>Now the clue made sense. The friend was reading Goodreads on that day, and one of the books shown on the homepage snapshot was likely the key.</p>
+
+        <h2>Step 4 - Testing the Titles as Vigenere Keys</h2>
+        <p>I normalized the titles by removing spaces and punctuation:</p>
+        <pre>nudge
+traffic
+predictablyirrational
+thecuriousincidentofthedoginthenighttime
+howwedecide
+thenamesake
+lifeofpi
+cloudatlas
+asuitableboy</pre>
+        <p>Then I brute-forced them with a small Vigenere decrypt script:</p>
+        <pre><code>cipher = "WqkickEqtafjosiidgfhjjcbfzjrcatt".upper()
+
+keys = [
+    "nudge",
+    "traffic",
+    "predictablyirrational",
+    "thecuriousincidentofthedoginthenighttime",
+    "howwedecide",
+    "thenamesake",
+    "lifeofpi",
+    "cloudatlas",
+    "asuitableboy",
+]
+
+def vigenere_decrypt(ciphertext, key):
+    key = key.upper()
+    plaintext = ""
+
+    for i, ch in enumerate(ciphertext):
+        c_val = ord(ch) - ord("A")
+        k_val = ord(key[i % len(key)]) - ord("A")
+        p_val = (c_val - k_val) % 26
+        plaintext += chr(p_val + ord("A"))
+
+    return plaintext
+
+for key in keys:
+    print(key, ":", vigenere_decrypt(cipher, key))</code></pre>
+
+        <h2>Step 5 - Breakthrough</h2>
+        <p>The only clean hit was:</p>
+        <ul>
+          <li><code>lifeofpi</code></li>
+        </ul>
+        <p><img src="/2026/05/09/secretmessage/images/terminal.jpeg" alt="Terminal output"></p>
+        <p>That decrypted the ciphertext to:</p>
+        <pre>LIFEOFPIISAFANTASYADVENTURENOVEL</pre>
+        <p>That was a perfect readable plaintext, so the final flag was straightforward.</p>
+
+        <h2>Final Flag</h2>
+        <p><code>ROBOFEST{lifeofpiisafantasyadventurenovel}</code></p>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

@@ -1,5 +1,14 @@
  <?xml version="1.0" encoding="utf-8"?>
  <search>
+  <entry>
+    <title>secret message</title>
+    <url>/2026/05/09/secretmessage/</url>
+    <content><![CDATA[<p>Hello guys, I am from Team Claude Mythos 5.4. We finished #1 in this CTF, and the team name was chosen a bit ironically because AI usage was banned.</p>
+<p>The challenge was a cryptography and OSINT hybrid. A Goodreads clue from 21 October 2013 led to archived book titles, and the Vigenere key turned out to be lifeofpi.</p>
+<p>The final flag was ROBOFEST{lifeofpiisafantasyadventurenovel}.</p>]]></content>
+      <tags>
+      </tags>
+  </entry>
    <entry>
     <title>A day in CUET</title>
     <url>/2025/12/10/cuet/</url>
