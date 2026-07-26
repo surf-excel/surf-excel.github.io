@@ -1,5 +1,17 @@
- <?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
  <search>
+  <entry>
+    <title>SpotifyC2: Turning a Playlist into a Command Channel in My Windows Lab</title>
+    <url>/2026/07/26/spotifyc2/</url>
+    <content><![CDATA[<p>I used a disposable Windows 10 VM to understand SpotifyC2 from the beginning: what a command-and-control channel is, why this project does not need a dedicated C2 server, and how a Spotify playlist title can carry a command while Telegram returns the output.</p>
+<p>The complete walkthrough covers the architecture, polling flow, features, project structure, how it differs from a traditional C2, why client-initiated HTTPS works through NAT without port forwarding, why trusted cloud traffic can be harder but not impossible to detect, the public playlist, BotFather setup, source routines, my simulation, limitations, and practical detection ideas.</p>]]></content>
+      <tags>
+        <tag>C2</tag>
+        <tag>Spotify</tag>
+        <tag>Telegram</tag>
+        <tag>Windows</tag>
+      </tags>
+  </entry>
   <entry>
     <title>secret message</title>
     <url>/2026/05/09/secretmessage/</url>

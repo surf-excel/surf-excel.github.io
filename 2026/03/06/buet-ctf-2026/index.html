@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <meta name="description" content="BUET CTF 2026 champion story and Yet Another RNG solution notes.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="BUET CTF 2026">
+  <meta property="og:description" content="BUET CTF 2026 champion story and Yet Another RNG solution notes.">
+  <meta property="og:image" content="https://surf-excel.github.io/2026/03/06/buet-ctf-2026/images/prize-giving.png">
+  <meta property="article:published_time" content="2026-03-06T00:00:00.000Z">
+  <title>BUET CTF 2026</title>
+  <link rel="shortcut icon" href="/images/profile-anime.png">
+  <link rel="icon" type="image/png" href="/images/profile-anime.png" sizes="192x192">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/profile-anime.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/blog.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <style>
+    .writeup-body img { display: block; max-width: 100%; height: auto; margin: 1.35rem 0; border-radius: 6px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 1.35rem 0; }
+    .photo-grid img { width: 100%; height: 100%; margin: 0; object-fit: cover; }
+    .writeup-body pre { overflow-x: auto; padding: 1rem; border-radius: 8px; background: #111827; color: #e5e7eb; }
+    @media (max-width: 620px) { .photo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="blog-theme max-width mx-auto px3 ltr">
+  <div class="content index py4">
+    <header id="header">
+      <a class="u-url u-uid" href="/">
+        <img id="logo" alt="" class="u-logo" src="/images/profile-anime.png">
+        <div id="title"><h1 class="p-name">Mihir | surf_excel</h1></div>
+      </a>
+      <div id="nav">
+        <ul>
+          <li class="icon"><a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a></li>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/archives/">Writing</a></li>
+          <li><a href="/links/">Links</a></li>
+          <li><a href="/search/">Search</a></li>
+        </ul>
+      </div>
+    </header>
+    <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+      <header>
+        <h1 class="posttitle p-name" itemprop="name headline">BUET CTF 2026</h1>
+        <div class="meta">
+          <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-name" itemprop="name">surf_excel</span></span>
+          <div class="postdate"><time datetime="2026-03-06T00:00:00.000Z" class="dt-published" itemprop="datePublished">2026-03-06</time></div>
+        </div>
+      </header>
+      <div class="content e-content writeup-body" itemprop="articleBody">
+        <p>Almost two years ago, I started my journey with BUET CTF 2024. Back then, I ranked 89th. 🥲</p>
+
+        <p>At that time I was dreaming that one day I would become a champion. For some people, that dream probably sounded like a joke. :v</p>
+
+        <p><img src="/2026/03/06/buet-ctf-2026/images/buet-2024-start.png" alt="BUET CTF 2024 early ranking"></p>
+
+        <p>If everything goes right, I will probably end my BUET CTF journey as a champion too. So this moment means a lot to me. It carries so many emotions that I honestly cannot explain properly. :3</p>
+
+        <div class="photo-grid">
+          <img src="/2026/03/06/buet-ctf-2026/images/prize-giving.png" alt="BUET CTF 2026 prize giving ceremony">
+          <img src="/2026/03/06/buet-ctf-2026/images/champion-group.png" alt="BUET CTF champion group photo">
+        </div>
+
+        <p>There was a cryptography challenge called <strong>Yet Another RNG</strong>. I was the only person who managed to solve it, and I also got first blood. The problem was specially designed so that AI could not solve it by just guessing or prompting.</p>
+
+        <p><img src="/2026/03/06/buet-ctf-2026/images/finals-scoreboard.png" alt="BUET CTF 2026 score progression and challenge matrix"></p>
+
+        <h2>Yet Another RNG - My Solve Notes</h2>
+
+        <p>This was the title-deciding crypto challenge, and honestly this was the kind of crypto I still enjoy. Not because it had some huge new theorem, but because it forced you to read the code and understand what was leaking.</p>
+
+        <p>The server let us choose a prime <code>p</code>. Then it created an unknown base <code>g</code> and used Python's <code>random</code> module internally. There were two options:</p>
+
+        <ul>
+          <li>Ask for a sample: it returned <code>g^x mod p</code>, where <code>x</code> came from <code>random.getrandbits(245)</code>.</li>
+          <li>Ask for a signature: it returned a DSA-like pair using a nonce made from <code>random.getrandbits(256)</code> plus <code>os.urandom(16)</code>.</li>
+        </ul>
+
+        <p>At first glance it looked annoying because both the base <code>g</code> and the Python random state were hidden. But the important mistake was that the challenge allowed us to choose <code>p</code>. That changed everything.</p>
+
+        <h3>Step 1 - Choosing a smooth prime</h3>
+
+        <p>I generated a prime where <code>p - 1</code> was smooth, basically a product of many small primes. The reason is simple: if the group order is smooth, discrete log becomes cheap using Pohlig-Hellman style methods.</p>
+
+        <p>So instead of accepting a random hard group, I gave the server a group where I could take logs easily.</p>
+
+        <pre><code>p - 1 = small_prime_1 * small_prime_2 * ... * small_prime_n</code></pre>
+
+        <p>This is a very CTF-ish trick. When the server says "give me a prime", always ask yourself: what kind of prime hurts the server most?</p>
+
+        <h3>Step 2 - Getting equations from the samples</h3>
+
+        <p>For each sample, the server gave:</p>
+
+        <pre><code>y_i = g^x_i mod p</code></pre>
+
+        <p>The problem was that <code>g</code> was unknown. So I used a known generator <code>b</code> of the group and wrote:</p>
+
+        <pre><code>g = b^k mod p</code></pre>
+
+        <p>Then each sample became:</p>
+
+        <pre><code>y_i = b^(k * x_i) mod p</code></pre>
+
+        <p>Because my chosen <code>p - 1</code> was smooth, I could compute discrete logs of all samples with base <code>b</code>. That gave me values like:</p>
+
+        <pre><code>z_i = k * x_i mod (p - 1)</code></pre>
+
+        <p>Now <code>k</code> was still unknown, but it cancels if we compare two equations. For example:</p>
+
+        <pre><code>z_0 * x_i - z_i * x_0 = 0 mod (p - 1)</code></pre>
+
+        <p>And now the unknowns are the <code>x_i</code> values, which are 245-bit outputs from Python random. This becomes a Hidden Number Problem. So I used lattice / modular equation solving to recover those <code>x_i</code> values.</p>
+
+        <h3>Step 3 - Cracking Python random</h3>
+
+        <p>After recovering enough <code>x_i</code> values, the challenge became a Python MT19937 recovery problem. But there was a small twist: the outputs were not clean 32-bit chunks. They came from <code>getrandbits(245)</code>.</p>
+
+        <p>Internally, that is basically several 32-bit outputs glued together, except the last chunk loses some low bits. So normal <code>randcrack</code> is not enough. This is where many shallow solves probably died.</p>
+
+        <p>I treated each recovered 245-bit value as partial MT output. For every 32-bit chunk I knew the bits; for the truncated part, I marked the missing bits as unknown. Then I fed those constraints into an untwister-style solver until the MT state was recovered.</p>
+
+        <pre><code>known bits + unknown bits ("????") -> recover MT state -> predict future random.getrandbits()</code></pre>
+
+        <p>This was the main point where the challenge became AI-proof. A generic LLM answer will usually scream "use randcrack" and move on. But this challenge needed understanding of how <code>getrandbits(245)</code> is built from MT outputs.</p>
+
+        <h3>Step 4 - Breaking the signature</h3>
+
+        <p>Now I could predict the Python-random part of the signing nonce. The nonce looked like:</p>
+
+        <pre><code>k_i = random_part_i + secure_part_i</code></pre>
+
+        <p>The <code>secure_part_i</code> came from <code>os.urandom(16)</code>, so I could not know it exactly. But it was only about 128 bits, so it was small compared to the modulus. The signature equation was:</p>
+
+        <pre><code>s_i = k_i^(-1) * (hash(message_i) + d * r_i) mod p</code></pre>
+
+        <p>Here <code>d</code> was the secret made from the flag. Since I knew the Python-random part of <code>k_i</code>, the remaining unknowns were the flag value <code>d</code> and the small secure-random errors. That again becomes a Hidden Number Problem.</p>
+
+        <p>So the full chain was:</p>
+
+        <pre><code>chosen smooth p
+-> easy discrete logs
+-> HNP to recover random.getrandbits(245) outputs
+-> partial MT19937 state recovery
+-> predict random.getrandbits(256)
+-> DSA nonce HNP
+-> recover the flag</code></pre>
+
+        <p>When the equations finally worked locally, the remote solve was not dramatic anymore. I just collected samples, recovered state, asked for signatures, solved the final HNP, and got the flag. First blood. 🙌</p>
+
+        <p>That is why I liked this challenge. It was not about throwing prompts at a problem. It was about knowing the fundamentals: smooth-order groups, discrete logs, HNP, MT19937, and broken DSA nonces.</p>
+
+        <p>I later saw the author's writeup by tsumiiiiiiii, and the intended path matched the same core idea. Respect to the author for making a crypto challenge that actually punished shallow AI usage: <a href="https://tsumiiiiiiii.github.io/buet26/">tsumiiiiiiii - BUET CTF 2026</a>.</p>
+
+        <p>There are too many people to thank, so let's just thank God. ❤️🌼</p>
+
+        <p>And to my beloved juniors: keep dreaming and keep working hard. Who knows, maybe your dreams can come true too. 🙌</p>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

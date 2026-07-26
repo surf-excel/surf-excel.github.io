@@ -1,0 +1,1162 @@
+:root {
+  color-scheme: dark;
+  --page: #151619;
+  --sky-top: #101820;
+  --sky-bottom: #29464d;
+  --text: #f0ede3;
+  --muted: #c1c8c2;
+  --dim: #9eaaa4;
+  --border: rgba(224, 226, 210, 0.22);
+  --accent: #d69a61;
+  --panel: rgba(13, 24, 28, 0.86);
+  --panel-solid: #0d181c;
+  --shadow: rgba(0, 0, 0, 0.48);
+  --land-sky-a: #11181e;
+  --land-sky-b: #183039;
+  --land-sky-c: #2c4445;
+  --land-star: #f6e9cd;
+  --land-moon: #d8e1dd;
+  --land-celestial: #cbdad8;
+  --land-far-lit: #36514e;
+  --land-far-shadow: #2a4441;
+  --land-mid-lit: #294643;
+  --land-mid-shadow: #203a37;
+  --land-near-lit: #15312e;
+  --land-near-shadow: #0e2523;
+  --land-fog: #b7ccca;
+  --land-object: #122b29;
+  --land-object-line: #52716a;
+  --land-light: #e8b86c;
+  --land-water-a: #24494d;
+  --land-water-b: #142e35;
+  --land-water-line: #8fb4af;
+  --land-trunk: #211d1b;
+  --land-foliage: #173b31;
+  --land-foliage-lit: #31594b;
+  --land-building: #26343d;
+  --land-window: #e8b86c;
+  --land-cactus: #2e5b4c;
+  --land-rock: #4d4842;
+  --land-boat: #142b35;
+  --land-boat-cabin: #b9c6c4;
+  --land-lighthouse: #d8d6cc;
+  --land-lighthouse-roof: #7f4e43;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--page);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.landscape {
+  position: relative;
+  width: calc(100% - 30px);
+  height: min(913px, calc(100vh - 30px));
+  min-height: 790px;
+  margin: 0 15px 87px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  isolation: isolate;
+}
+
+.scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mineral-landscape {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%) scale(1.035);
+  transform-origin: center center;
+}
+
+.scene-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(2, 9, 9, .2), transparent 24%, transparent 74%, rgba(2, 9, 9, .18)),
+    linear-gradient(180deg, rgba(1, 8, 8, .06), transparent 46%, rgba(1, 8, 8, .18));
+}
+
+.scene-stars {
+  animation: stars-breathe 9s ease-in-out infinite alternate;
+}
+
+.scene-moon {
+  opacity: 1;
+}
+
+.scene-sun {
+  display: none;
+}
+
+.scene-far {
+  opacity: .52;
+}
+
+.scene-middle {
+  opacity: .7;
+}
+
+.scene-near {
+  opacity: .9;
+}
+
+.scene-fog {
+  opacity: .24;
+  animation: fog-drift 34s ease-in-out infinite alternate;
+}
+
+.rock,
+.cactus,
+.observatory {
+  fill: var(--land-object);
+}
+
+.scene-contour {
+  fill: none;
+  stroke: var(--land-object-line);
+  stroke-width: 1;
+  opacity: .16;
+}
+
+.scene-contour-near {
+  opacity: .22;
+}
+
+.observatory-hill {
+  fill: var(--land-object);
+}
+
+.observatory-slit,
+.observatory-door {
+  fill: #07120f;
+}
+
+.observatory-line {
+  fill: none;
+  stroke: var(--land-object-line);
+  stroke-width: 1.4;
+}
+
+.telescope {
+  fill: #0b1b17;
+}
+
+.telescope-lens,
+.observatory-light {
+  fill: var(--land-light);
+  opacity: .55;
+  animation: window-flicker 8s ease-in-out infinite;
+}
+
+.scene-variant {
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+
+.scene-desert-only {
+  transition: opacity 260ms ease;
+}
+
+.landscape:not([data-scene="desert"]) .scene-desert-only {
+  opacity: 0;
+}
+
+.landscape[data-scene="forest"] .scene-forest-only,
+.landscape[data-scene="city"] .scene-city-only,
+.landscape[data-scene="coast"] .scene-coast-only {
+  opacity: 1;
+}
+
+.pine-line {
+  fill: #07140f;
+}
+
+.pine-far {
+  fill: #10251a;
+  opacity: .62;
+}
+
+.city-skyline {
+  fill: var(--land-building);
+}
+
+.city-windows {
+  fill: var(--land-window);
+  opacity: .58;
+  filter: drop-shadow(0 0 3px var(--land-window));
+}
+
+.coast-water {
+  fill: var(--land-water-a);
+  opacity: 1;
+}
+
+.coast-waves {
+  fill: none;
+  stroke: var(--land-water-line);
+  stroke-width: 1.2;
+  opacity: .28;
+}
+
+.lighthouse-rock,
+.lighthouse-tower,
+.lighthouse-roof {
+  fill: #071417;
+}
+
+.lighthouse-window {
+  fill: var(--land-light);
+}
+
+.lighthouse-beam {
+  fill: var(--land-light);
+  opacity: .08;
+}
+
+.forest-hill-far {
+  fill: var(--land-far-lit);
+}
+
+.forest-hill-mid {
+  fill: var(--land-mid-lit);
+}
+
+.forest-hill-near {
+  fill: var(--land-near-lit);
+}
+
+.tree-trunk {
+  fill: var(--land-trunk);
+}
+
+.tree-foliage {
+  fill: var(--land-foliage);
+}
+
+.tree-highlight {
+  fill: var(--land-foliage-lit);
+  opacity: .34;
+}
+
+.forest-trees-far {
+  opacity: .55;
+}
+
+.forest-trees-mid {
+  opacity: .78;
+}
+
+.forest-trees-near {
+  opacity: 1;
+}
+
+.city-water {
+  fill: var(--land-water-a);
+}
+
+.city-water-lines,
+.coast-waves {
+  fill: none;
+  stroke: var(--land-water-line);
+  stroke-width: 1.4;
+  opacity: .38;
+}
+
+.city-pier {
+  fill: var(--land-rock);
+  stroke: var(--land-rock);
+  stroke-width: 4;
+}
+
+.pier-house {
+  fill: var(--land-rock);
+}
+
+.pier-rail {
+  fill: none;
+}
+
+.boat-hull,
+.boat-line {
+  fill: var(--land-boat);
+  stroke: var(--land-boat);
+  stroke-width: 4;
+}
+
+.boat-cabin,
+.boat-sail {
+  fill: var(--land-boat-cabin);
+}
+
+.coast-mountain-far {
+  fill: var(--land-far-lit);
+}
+
+.coast-mountain-mid {
+  fill: var(--land-mid-lit);
+}
+
+.coast-birds {
+  color: var(--land-fog);
+  opacity: .52;
+}
+
+.lighthouse-tower {
+  fill: var(--land-lighthouse);
+}
+
+.lighthouse-roof {
+  fill: var(--land-lighthouse-roof);
+}
+
+.lighthouse-rock {
+  fill: var(--land-rock);
+}
+
+.lighthouse-beam {
+  transform-origin: 12px -10px;
+  animation: lighthouse-sweep 8s ease-in-out infinite alternate;
+}
+
+.scene-changing .mineral-landscape {
+  animation: scene-enter 520ms ease-out;
+}
+
+@keyframes stars-breathe {
+  from { opacity: .35; }
+  to { opacity: .72; }
+}
+
+@keyframes scene-enter {
+  from { opacity: .58; transform: translate(-50%, -50%) scale(1.043); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.035); }
+}
+
+@keyframes fog-drift {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(22px); }
+}
+
+@keyframes window-flicker {
+  0%, 100% { opacity: .35; }
+  48%, 72% { opacity: .7; }
+}
+
+@keyframes lighthouse-sweep {
+  from { opacity: .03; transform: rotate(-2deg); }
+  to { opacity: .16; transform: rotate(3deg); }
+}
+
+.site-nav {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  left: 9.15%;
+  display: flex;
+  width: 81.2%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.wordmark {
+  color: var(--text);
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 29px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a[aria-current="page"] {
+  position: relative;
+  color: var(--text);
+}
+
+.site-nav a[aria-current="page"]::after {
+  position: absolute;
+  top: 31px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+}
+
+.icon-button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.theme-toggle .moon-icon {
+  display: none;
+  fill: currentColor;
+  stroke: none;
+}
+
+html.light .theme-toggle .sun-icon {
+  display: none;
+}
+
+html.light .theme-toggle .moon-icon {
+  display: block;
+}
+
+.identity {
+  position: absolute;
+  z-index: 2;
+  top: clamp(68px, 10.6vh, 97px);
+  left: 3.25%;
+  width: 480px;
+}
+
+.identity-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.logo-button {
+  display: grid;
+  width: 73px;
+  height: 73px;
+  flex: 0 0 73px;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.logo.is-spinning {
+  transform: rotate(360deg);
+}
+
+h1 {
+  margin: 0;
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.bio {
+  width: 480px;
+  margin-top: 21px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.bio p,
+.panel p {
+  margin: 0;
+}
+
+.bio a {
+  color: var(--muted);
+}
+
+.content-layout {
+  position: static;
+}
+
+.left-stack,
+.right-stack {
+  position: absolute;
+  z-index: 2;
+}
+
+.left-stack {
+  bottom: clamp(76px, 12vh, 146px);
+  left: 3.25%;
+  width: 432px;
+}
+
+.right-stack {
+  right: 3.2%;
+  bottom: clamp(42px, 6.6vh, 64px);
+  width: 337px;
+}
+
+.panel {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: 0 15px 36px var(--shadow);
+  backdrop-filter: blur(5px);
+}
+
+.panel::before {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 89px;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+}
+
+.panel h2 {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.status-panel {
+  width: 406px;
+  min-height: 109px;
+  padding: 15px 17px;
+}
+
+.status-panel p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.status-panel p + p {
+  margin-top: 8px;
+}
+
+.status-panel strong {
+  color: var(--accent);
+}
+
+.posts-panel {
+  min-height: 174px;
+  margin-top: 11px;
+  padding: 16px 17px 13px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel-heading > a {
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.posts-panel ol {
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.posts-panel li + li {
+  border-top: 1px solid var(--border);
+}
+
+.posts-panel li a {
+  display: grid;
+  min-height: 38px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.index,
+.posts-panel time {
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.scene-control {
+  display: flex;
+  width: 311px;
+  height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 0 17px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  backdrop-filter: blur(5px);
+}
+
+.scene-control button {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  text-transform: none;
+}
+
+.projects-panel {
+  min-height: 187px;
+  padding: 17px;
+}
+
+.projects-panel > a {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.projects-panel > a + a {
+  border-top: 1px solid var(--border);
+}
+
+.projects-panel small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.teams-panel {
+  width: 290px;
+  min-height: 116px;
+  margin-top: 11px;
+  margin-left: auto;
+  padding: 15px 16px;
+}
+
+.connect-panel {
+  width: 243px;
+  min-height: 73px;
+  margin-top: 11px;
+  margin-left: auto;
+  padding: 14px 16px;
+}
+
+.inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.teams-panel .inline-links {
+  display: grid;
+  gap: 4px;
+}
+
+html.light {
+  color-scheme: light;
+  --page: #e1e5e2;
+  --sky-top: #eee9df;
+  --sky-bottom: #91a9a4;
+  --text: #17211f;
+  --muted: #455652;
+  --dim: #5c6b67;
+  --border: rgba(37, 57, 52, 0.25);
+  --accent: #e5a35f;
+  --panel: rgba(248, 245, 236, 0.9);
+  --panel-solid: #f8f5ec;
+  --shadow: rgba(29, 47, 42, 0.28);
+  --land-sky-a: #eee9df;
+  --land-sky-b: #cbd9d2;
+  --land-sky-c: #91a9a4;
+  --land-star: #53645d;
+  --land-moon: #dce6e2;
+  --land-celestial: #f4d49e;
+  --land-far-lit: #9bad9f;
+  --land-far-shadow: #8ea297;
+  --land-mid-lit: #70897d;
+  --land-mid-shadow: #617b70;
+  --land-near-lit: #3d5951;
+  --land-near-shadow: #304c44;
+  --land-fog: #edf2e9;
+  --land-object: #344f47;
+  --land-object-line: #738b82;
+  --land-light: #e5a35f;
+  --land-water-a: #739894;
+  --land-water-b: #486f70;
+  --land-water-line: #d2e3db;
+  --land-trunk: #4c3e31;
+  --land-foliage: #345b49;
+  --land-foliage-lit: #65836d;
+  --land-building: #53626a;
+  --land-window: #e8c989;
+  --land-cactus: #46705d;
+  --land-rock: #776c5d;
+  --land-boat: #344d57;
+  --land-boat-cabin: #e7e0d2;
+  --land-lighthouse: #e9e4d8;
+  --land-lighthouse-roof: #8d5545;
+}
+
+.landscape[data-scene="forest"] {
+  --sky-top: #101a18;
+  --sky-bottom: #29483b;
+  --land-sky-a: #101a18;
+  --land-sky-b: #183027;
+  --land-sky-c: #29483b;
+  --land-far-lit: #365a49;
+  --land-far-shadow: #2c4d3f;
+  --land-mid-lit: #294c3d;
+  --land-mid-shadow: #213f33;
+  --land-near-lit: #133128;
+  --land-near-shadow: #0d271f;
+  --land-water-a: #21483f;
+  --land-water-b: #102e29;
+  --land-water-line: #7fa79a;
+  --land-fog: #9fb8aa;
+  --land-foliage: #17382c;
+  --land-foliage-lit: #2c5945;
+}
+
+.landscape[data-scene="forest"] .scene {
+  filter: none;
+}
+
+.landscape[data-scene="city"] {
+  --sky-top: #0d141b;
+  --sky-bottom: #293d4b;
+  --land-sky-a: #0d141b;
+  --land-sky-b: #172836;
+  --land-sky-c: #293d4b;
+  --land-far-lit: #3a4e5a;
+  --land-far-shadow: #30434f;
+  --land-mid-lit: #2c404b;
+  --land-mid-shadow: #22343e;
+  --land-near-lit: #172c36;
+  --land-near-shadow: #10232d;
+  --land-water-a: #203f4c;
+  --land-water-b: #102a36;
+  --land-water-line: #789ba7;
+  --land-building: #1e303a;
+  --land-window: #ffd37a;
+}
+
+.landscape[data-scene="desert"] {
+  --sky-top: #18151a;
+  --sky-bottom: #4e3d42;
+  --land-sky-a: #18151a;
+  --land-sky-b: #2f2731;
+  --land-sky-c: #4e3d42;
+  --land-far-lit: #66534f;
+  --land-far-shadow: #554541;
+  --land-mid-lit: #503e3a;
+  --land-mid-shadow: #433431;
+  --land-near-lit: #342b29;
+  --land-near-shadow: #292120;
+  --land-celestial: #d7d9df;
+  --land-moon: #e2e3e1;
+  --land-cactus: #294c3d;
+  --land-rock: #54423a;
+}
+
+.landscape[data-scene="coast"] {
+  --sky-top: #101820;
+  --sky-bottom: #29464d;
+  --land-sky-a: #101820;
+  --land-sky-b: #19303a;
+  --land-sky-c: #29464d;
+  --land-far-lit: #3b5754;
+  --land-far-shadow: #314b48;
+  --land-mid-lit: #2d4745;
+  --land-mid-shadow: #233b39;
+  --land-near-lit: #18322f;
+  --land-near-shadow: #112826;
+  --land-water-a: #244c55;
+  --land-water-b: #12323d;
+  --land-water-line: #86aaa9;
+  --land-rock: #3f4b48;
+}
+
+.landscape[data-scene="coast"] .scene {
+  filter: none;
+}
+
+.landscape[data-scene="coast"] .scene-middle,
+.landscape[data-scene="coast"] .scene-near {
+  opacity: .36;
+}
+
+html.light .scene-moon,
+html.light .scene-stars {
+  display: none;
+}
+
+html.light .scene-sun {
+  display: block;
+}
+
+html.light .scene-scrim {
+  background:
+    linear-gradient(90deg, rgba(29, 47, 42, .08), transparent 24%, transparent 74%, rgba(29, 47, 42, .08)),
+    linear-gradient(180deg, rgba(255, 255, 255, .03), transparent 55%, rgba(29, 47, 42, .09));
+}
+
+html.light .landscape[data-scene="forest"] {
+  --sky-top: #e8ece2;
+  --sky-bottom: #91ad9e;
+  --land-sky-a: #e8ece2;
+  --land-sky-b: #c5d6ca;
+  --land-sky-c: #91ad9e;
+  --land-far-lit: #83a28f;
+  --land-far-shadow: #73947f;
+  --land-mid-lit: #5b816d;
+  --land-mid-shadow: #4b725f;
+  --land-near-lit: #315746;
+  --land-near-shadow: #264b3c;
+  --land-water-a: #6c9388;
+  --land-water-b: #426c63;
+  --land-water-line: #c2d8ce;
+  --land-fog: #d9e2d9;
+  --land-trunk: #493c31;
+  --land-foliage: #28513f;
+  --land-foliage-lit: #557663;
+}
+
+html.light .landscape[data-scene="city"] {
+  --sky-top: #dfe8e8;
+  --sky-bottom: #7897a3;
+  --land-sky-a: #dfe8e8;
+  --land-sky-b: #bdd0d4;
+  --land-sky-c: #7897a3;
+  --land-far-lit: #95a2a7;
+  --land-far-shadow: #849298;
+  --land-mid-lit: #6d7d85;
+  --land-mid-shadow: #5e7078;
+  --land-near-lit: #465962;
+  --land-near-shadow: #394c55;
+  --land-water-a: #718f9c;
+  --land-water-b: #476a78;
+  --land-water-line: #c6d8da;
+  --land-building: #53626a;
+  --land-window: #c8d8d6;
+}
+
+html.light .landscape[data-scene="desert"] {
+  --sky-top: #f2e7d2;
+  --sky-bottom: #c99568;
+  --land-sky-a: #f2e7d2;
+  --land-sky-b: #e9cda3;
+  --land-sky-c: #c99568;
+  --land-far-lit: #dfb47e;
+  --land-far-shadow: #cda16d;
+  --land-mid-lit: #c08b58;
+  --land-mid-shadow: #ad7848;
+  --land-near-lit: #8e6243;
+  --land-near-shadow: #795038;
+  --land-celestial: #f0c978;
+  --land-cactus: #365e49;
+  --land-rock: #76513d;
+}
+
+html.light .landscape[data-scene="coast"] {
+  --sky-top: #edf0e9;
+  --sky-bottom: #8eb2ba;
+  --land-sky-a: #edf0e9;
+  --land-sky-b: #cbdcdf;
+  --land-sky-c: #8eb2ba;
+  --land-far-lit: #9eafa9;
+  --land-far-shadow: #8da09a;
+  --land-mid-lit: #6d8982;
+  --land-mid-shadow: #5d7972;
+  --land-near-lit: #40564f;
+  --land-near-shadow: #344a44;
+  --land-water-a: #5d8d95;
+  --land-water-b: #356873;
+  --land-water-line: #b7cfce;
+  --land-rock: #59655f;
+  --land-lighthouse: #d2d4cb;
+  --land-lighthouse-roof: #804d42;
+}
+
+@media (max-height: 860px) {
+  .landscape {
+    margin-bottom: 0;
+  }
+
+  .identity {
+    top: 72px;
+  }
+
+  .bio {
+    margin-top: 16px;
+    line-height: 1.55;
+  }
+
+  .left-stack {
+    bottom: 56px;
+  }
+
+  .right-stack {
+    bottom: 74px;
+  }
+
+  .status-panel {
+    min-height: 0;
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .status-panel p {
+    line-height: 1.6;
+  }
+
+  .posts-panel {
+    min-height: 0;
+    padding-top: 14px;
+    padding-bottom: 11px;
+  }
+
+  .projects-panel,
+  .teams-panel,
+  .connect-panel {
+    min-height: 0;
+  }
+
+  .projects-panel {
+    padding-top: 15px;
+    padding-bottom: 11px;
+  }
+
+  .teams-panel,
+  .connect-panel {
+    padding-top: 13px;
+    padding-bottom: 11px;
+  }
+
+  .projects-panel > a {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .projects-panel small,
+  .inline-links {
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .landscape {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    margin: 0;
+    overflow: visible;
+    padding: 0 20px 30px;
+  }
+
+  .site-nav,
+  .identity,
+  .left-stack,
+  .right-stack {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: auto;
+  }
+
+  .site-nav {
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .site-nav ul {
+    flex: 0 0 auto;
+    gap: 10px;
+  }
+
+  .identity {
+    margin-top: 54px;
+  }
+
+  .identity-title {
+    gap: 14px;
+  }
+
+  .logo-button {
+    width: 62px;
+    height: 62px;
+    flex-basis: 62px;
+  }
+
+  h1 {
+    font-size: 43px;
+  }
+
+  .bio {
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  .content-layout {
+    width: 100%;
+    margin-top: 74px;
+  }
+
+  .left-stack,
+  .right-stack {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+  }
+
+  .right-stack {
+    margin-top: 12px;
+  }
+
+  .panel,
+  .status-panel,
+  .posts-panel,
+  .scene-control,
+  .projects-panel,
+  .teams-panel,
+  .connect-panel {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .scene-control {
+    height: 42px;
+  }
+
+  .posts-panel li a {
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 7px 0;
+  }
+
+  .posts-panel time {
+    grid-column: 2;
+  }
+
+  .scene {
+    position: fixed;
+  }
+
+  .mineral-landscape {
+    left: 50%;
+    width: 158%;
+    height: 100%;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (max-width: 430px) {
+  .wordmark {
+    font-size: 12px;
+  }
+
+  .site-nav ul {
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
