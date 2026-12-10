@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
  <search>
   <entry>
+    <title>RUET CTF 2K27: OBSIDIAN PENTAD</title>
+    <url>/2026/12/10/ruet-ctf-obsidian-pentad/</url>
+    <content><![CDATA[<p>Hello guys, this is surf_excel. For RUET CSE Fest 2K27 I decided to run the CTF solo. I finished rank #16 with 5045 points and got first blood on OBSIDIAN PENTAD, a five-layer cryptographic chain challenge.</p>
+<p>The writeup covers ECDSA partially known nonces with HNP lattice reduction, a Ring-LWE threshold oracle, the long Layer 3 black-box cipher struggle, interpolation degree analysis with the exact 2^364 leading-coefficient fingerprint, symbolic polynomial GCD key recovery, Gaussian-integer RSA with Herrmann-May small roots, and a two-session Schnorr forgery.</p>
+<p>Final flag: RUETCTF{TH3_D00MSD4Y_PR0T0C0L_H45_B33N_4CT1V4T3D}</p>]]></content>
+      <tags>
+        <tag>Crypto</tag>
+        <tag>Lattice</tag>
+        <tag>ECDSA</tag>
+        <tag>Ring-LWE</tag>
+        <tag>Schnorr</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>SpotifyC2: Turning a Playlist into a Command Channel in My Windows Lab</title>
     <url>/2026/07/26/spotifyc2/</url>
     <content><![CDATA[<p>I used a disposable Windows 10 VM to understand SpotifyC2 from the beginning: what a command-and-control channel is, why this project does not need a dedicated C2 server, and how a Spotify playlist title can carry a command while Telegram returns the output.</p>

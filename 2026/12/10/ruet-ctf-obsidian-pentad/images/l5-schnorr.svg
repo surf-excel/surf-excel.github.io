@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8b86c"/></marker></defs>
+<rect width="1100" height="390" rx="18" fill="#0b1114"/>
+<text x="44" y="44" fill="#f0ede3" font-size="25" font-weight="700" font-family="Arial">Layer 5 — two signing sessions become one forged signature</text>
+<g font-family="Arial" font-size="18">
+<rect x="58" y="86" width="250" height="112" rx="13" fill="#17211f" stroke="#52625d"/><text x="86" y="119" fill="#e8b86c" font-weight="700">session A</text><text x="86" y="151" fill="#c1c8c2">commitment Rₐ = kₐG</text><text x="86" y="180" fill="#c1c8c2">ask cₐ = 0 → sₐ = kₐ</text>
+<rect x="58" y="232" width="250" height="112" rx="13" fill="#17211f" stroke="#52625d"/><text x="86" y="265" fill="#e8b86c" font-weight="700">session B</text><text x="86" y="297" fill="#c1c8c2">commitment Rᵦ = kᵦG</text><text x="86" y="326" fill="#c1c8c2">ask cᵦ = c* → sᵦ = kᵦ + c*x</text>
+<path d="M315 142 C390 142 390 202 462 202" fill="none" stroke="#e8b86c" stroke-width="2" marker-end="url(#ar2)"/>
+<path d="M315 288 C390 288 390 228 462 228" fill="none" stroke="#e8b86c" stroke-width="2" marker-end="url(#ar2)"/>
+<rect x="468" y="139" width="278" height="136" rx="13" fill="#1b1810" stroke="#ffd27a" stroke-width="2"/><text x="498" y="174" fill="#ffd27a" font-weight="700">combine</text><text x="498" y="207" fill="#f0ede3">R* = Rₐ + Rᵦ</text><text x="498" y="238" fill="#f0ede3">s* = sₐ + sᵦ</text>
+<path d="M748 207 H824" stroke="#e8b86c" stroke-width="2" marker-end="url(#ar2)"/>
+<rect x="830" y="139" width="225" height="136" rx="13" fill="#141d18" stroke="#4c7b5f"/><text x="858" y="174" fill="#9dffa9" font-weight="700">verification</text><text x="858" y="207" fill="#c1c8c2">s*G = R* + c*X</text><text x="858" y="238" fill="#c1c8c2">accepted → flag</text>
+<text x="64" y="370" fill="#9eaaa4" font-size="15">R* is fresh, so the server's direct single-session replay check does not save the scheme.</text>
+</g></svg>

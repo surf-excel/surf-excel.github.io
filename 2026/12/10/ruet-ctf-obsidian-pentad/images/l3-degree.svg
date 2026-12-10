@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390">
+<rect width="1100" height="390" rx="18" fill="#0b1114"/>
+<text x="44" y="44" fill="#f0ede3" font-size="25" font-weight="700" font-family="Arial">The degree fingerprint that ended the guessing</text>
+<g font-family="Arial" font-size="18">
+<rect x="52" y="82" width="300" height="218" rx="14" fill="#17211f" stroke="#52625d"/><text x="82" y="118" fill="#e8b86c" font-weight="700">1. measure, don't guess</text><text x="82" y="153" fill="#c1c8c2">encrypt x = 0..255</text><text x="82" y="184" fill="#c1c8c2">right branch fixed to 0</text><text x="82" y="222" fill="#9eaaa4">256 chosen plaintexts</text><text x="82" y="253" fill="#9eaaa4">exactly the oracle budget</text>
+<path d="M360 190 H424" stroke="#e8b86c" stroke-width="2"/>
+<rect x="430" y="82" width="300" height="218" rx="14" fill="#17211f" stroke="#52625d"/><text x="460" y="118" fill="#e8b86c" font-weight="700">2. peel final mixing</text><text x="460" y="153" fill="#c1c8c2">A₇(x) = 2C₀(x) − C₁(x)</text><text x="460" y="191" fill="#9eaaa4">raw outputs: degree 255</text><text x="460" y="222" fill="#ffd27a">peeled output: degree 243</text><text x="460" y="253" fill="#9eaaa4">243 = 3⁵</text>
+<path d="M738 190 H802" stroke="#e8b86c" stroke-width="2"/>
+<rect x="808" y="82" width="248" height="218" rx="14" fill="#1b1810" stroke="#ffd27a" stroke-width="2"/><text x="838" y="118" fill="#ffd27a" font-weight="700">3. exact coefficient</text><text x="838" y="155" fill="#f0ede3">leading coefficient</text><text x="838" y="188" fill="#f0ede3">of x²⁴³ is 2³⁶⁴</text><text x="838" y="232" fill="#c1c8c2">not noise.</text><text x="838" y="263" fill="#c1c8c2">a structural signature.</text>
+<text x="68" y="345" fill="#9eaaa4" font-size="16">The coefficient recurrence is hᵣ₊₁ = 2hᵣ³, so the exponents go 1, 4, 13, 40, 121, 364.</text>
+</g></svg>

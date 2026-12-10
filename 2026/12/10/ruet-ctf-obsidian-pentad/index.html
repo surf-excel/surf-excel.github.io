@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="Full solo writeup for RUET CTF 2K27 Obsidian Pentad, especially the painful Layer 3 black-box cipher solve.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="RUET CTF 2K27: OBSIDIAN PENTAD">
+    <meta property="og:site_name" content="Mihir | surf_excel">
+    <meta property="og:description" content="Full solo writeup for RUET CTF 2K27 Obsidian Pentad, especially the painful Layer 3 black-box cipher solve.">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="https://surf-excel.github.io/2026/12/10/ruet-ctf-obsidian-pentad/images/ruet-ctf-home.png">
+    <meta property="article:published_time" content="2026-12-10T00:00:00.000Z">
+    <meta property="article:modified_time" content="2026-12-10T00:00:00.000Z">
+    <meta property="article:author" content="Mihir">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>RUET CTF 2K27: OBSIDIAN PENTAD</title>
+
+    <link rel="shortcut icon" href="/images/profile-anime.png">
+    <link rel="icon" type="image/png" href="/images/profile-anime.png" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/profile-anime.png">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/blog.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+    <style>
+      .writeup-body img { display:block; max-width:100%; height:auto; margin:1.25rem 0; border-radius:8px; }
+      .writeup-body img.diagram { background:#0b1114; padding:.35rem; }
+      .writeup-body pre { overflow-x:auto; padding:1rem; border-radius:8px; background:#111; color:#e8e8e8; line-height:1.45; }
+      .writeup-body code { font-family:"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+      .writeup-body blockquote { border-left:4px solid #999; margin:1rem 0; padding:.25rem 1rem; color:#555; }
+      .writeup-body .note { border-left:4px solid #d19a3f; background:rgba(209,154,63,.08); padding:.8rem 1rem; margin:1.2rem 0; }
+      .writeup-body .win { border-left:4px solid #3fbf72; background:rgba(63,191,114,.08); padding:.8rem 1rem; margin:1.2rem 0; }
+      .writeup-body .fail { border-left:4px solid #c85c5c; background:rgba(200,92,92,.08); padding:.8rem 1rem; margin:1.2rem 0; }
+      .writeup-body .caption { font-size:.92rem; opacity:.75; margin-top:-.8rem; }
+      .writeup-body table { width:100%; border-collapse:collapse; margin:1rem 0; }
+      .writeup-body th,.writeup-body td { border:1px solid #666; padding:.45rem .6rem; text-align:left; }
+    </style>
+</head>
+<body class="blog-theme max-width mx-auto px3 ltr">
+  <div class="content index py4">
+    <header id="header">
+      <a class="u-url u-uid" href="/">
+        <img id="logo" alt="" class="u-logo" src="/images/profile-anime.png" />
+        <div id="title"><h1 class="p-name">Mihir | surf_excel</h1></div>
+      </a>
+      <div id="nav">
+        <ul>
+          <li class="icon"><a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a></li>
+          <li><a href="/">Home</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/archives/">Writing</a></li>
+          <li><a href="/links/">Links</a></li>
+          <li><a href="/search/">Search</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+      <header>
+        <h1 class="posttitle p-name" itemprop="name headline">RUET CTF 2K27: OBSIDIAN PENTAD</h1>
+        <div class="meta">
+          <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-name" itemprop="name">surf_excel</span></span>
+          <div class="postdate"><time datetime="2026-12-10T00:00:00.000Z" class="dt-published" itemprop="datePublished">2026-12-10</time></div>
+        </div>
+      </header>
+
+      <div class="content e-content writeup-body" itemprop="articleBody">
+        <p>Hello guys, this is surf_excel. For RUET CSE Fest 2K27 I decided to do something slightly stupid and fun: instead of joining a team, I ran the CTF solo. No teammate to throw ideas at :), just me, Sage, and a browser full of tabs.</p>
+
+        <p>It went better than I expected. I finished at rank <strong>#16 with 5045 points</strong>. The best part was the crypto challenge <strong>OBSIDIAN PENTAD</strong>. It was a five-layer chained cryptographic boss fight, and somehow I managed to get <strong>first blood</strong> on it.</p>
+
+        <p><img src="/2026/12/10/ruet-ctf-obsidian-pentad/images/ruet-ctf-home.png" alt="RUET CTF homepage and solo rank"></p>
+        <p class="caption">The event homepage after the competition. Yes, I really did solo queue it.</p>
+
+        <p>This writeup is long because the challenge itself was long. I am not going to pretend that I saw every attack immediately. Especially Layer 3 was a proper mental boss fight. I tried many wrong cipher models, got zero useful output, questioned my life choices, and only then found the correct path. I think that struggle was the most useful part of the challenge, so I will keep it.</p>
+
+        <h2>Challenge info</h2>
+        <ul>
+          <li><strong>Event:</strong> RUET CSE Fest 2K27 CTF</li>
+          <li><strong>Challenge:</strong> OBSIDIAN PENTAD</li>
+          <li><strong>Category:</strong> Cryptography</li>
+          <li><strong>Points:</strong> 500</li>
+          <li><strong>Remote service:</strong> <code>https://pentad.ctfruetcsefest2k27.site</code></li>
+        </ul>
+
+        <p><img src="/2026/12/10/ruet-ctf-obsidian-pentad/images/crypto-challenges.png" alt="RUET CTF crypto challenge list"></p>
+        <p><img src="/2026/12/10/ruet-ctf-obsidian-pentad/images/obsidian-challenge.png" alt="Obsidian Pentad challenge card"></p>
+
+        <p><img class="diagram" src="/2026/12/10/ruet-ctf-obsidian-pentad/images/layer-map.svg" alt="Five layer map"></p>
+
+        <h2>Layer 1 - Fractured Mirror: ECDSA nonce leak</h2>
+        <p>The first layer gave me 50 ECDSA signatures on a custom curve called <code>Obsidian-CM19-256</code>. ECDSA normally uses a random nonce <code>k</code> for every signature. If the nonce is repeated or partially leaked, normally the private key will be in danger.</p>
+
+        <p>Here every nonce was 248 bits, but 24 middle bits were leaked:</p>
+<pre><code>k = low + (leaked_bits &lt;&lt; 116) + (high &lt;&lt; 140)
+
+0 &lt;= low  &lt; 2^116
+0 &lt;= high &lt; 2^108</code></pre>
+        <p>Ummm, in simple words, the unknown part of every nonce was not tiny, but it was still much smaller than a full 248-bit nonce. Hmmmm... this is exactly the type of situation where the <strong>Hidden Number Problem</strong> and lattice reduction appear.</p>
+
+        <p>The ECDSA equation is:</p>
+<pre><code>s*k = z + r*d   (mod n)</code></pre>
+        <p>where <code>d</code> is the private key. Rearranged for many signatures, it means all signatures give linear equations involving the same unknown <code>d</code> and small unknown nonce errors. I built the usual HNP lattice and used LLL. The centering trick mattered: instead of treating the unknown nonce parts as numbers from <code>0</code> to <code>2^248</code>, I centered them around zero. This makes the lattice target vector shorter and easier to recover.</p>
+
+        <p>my core idea was:</p>
+<pre><code>W, V = [], []
+for sg in sigs[:50]:
+    z = int(sg[&quot;z&quot;], 16)
+    r = int(sg[&quot;r&quot;], 16)
+    s = int(sg[&quot;s&quot;], 16)
+    known = int(sg[&quot;leaked_bits&quot;], 16) &lt;&lt; 116
+
+    sinv = inverse_mod(s, n)
+    W.append(r * sinv % n)
+    V.append((z * sinv - known - 2^247) % n)
+
+# Rows of the lattice hide the same private key in one coordinate.
+M = build_hnp_matrix(W, V, n, bound=2^247)
+L = M.LLL(delta=0.999)
+for row in L.rows():
+    candidate = extract_key_coordinate(row, n, bound)
+    if candidate * G == Q:
+        print(hex(candidate))</code></pre>
+        <p>The full script is here: <a href="solvers/l1_hnp.sage">solvers/l1_hnp.sage</a>.</p>
+
+        <p>Result from one session:</p>
+<pre><code>FOUND d: 0x69d0d76014ae875265be39b7e64242c6faa530435399c6429ae66d27fb5117da
+all sigs verified: True</code></pre>
+        <p>Then I submitted the private key and Layer 2 opened.</p>
+
+        <p>You may read these if you want to know more:</p>
+        <ul>
+          <li><a href="https://link.springer.com/chapter/10.1007/3-540-68697-5_4">Nguyen and Shparlinski - The Insecurity of the Digital Signature Algorithm with Partially Known Nonces</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Lenstra%E2%80%93Lenstra%E2%80%93Lov%C3%A1sz_lattice_basis_reduction_algorithm">LLL lattice reduction</a></li>
+        </ul>
+
+        <h2>Layer 2 - Hollow Prism: Ring-LWE threshold oracle</h2>
+        <p>Layer 2 gave a Ring-LWE public key. In normal words: the server works with polynomials modulo a prime <code>q = 7681</code> and modulo the polynomial <code>x^64 - x - 1</code>. The secret <code>s</code> is a vector of 64 small coefficients, each either <code>-1</code>, <code>0</code>, or <code>1</code>.</p>
+
+        <p>There was a decapsulation oracle. I could send polynomials <code>u</code> and <code>v</code>, and the oracle only told me valid/invalid. Normally this sounds weak, but the validity check depended on whether a coefficient was below the bound <code>1920</code>. That means the oracle was leaking one bit of comparison information.</p>
+
+        <p>The trick was to make the multiplication simple instead of fighting the ring structure. I chose <code>u</code> as the constant polynomial <code>1920</code>. Then multiplication by the ternary secret only creates values like:</p>
+        <ul>
+          <li><code>1920 * 1 = 1920</code></li>
+          <li><code>1920 * 0 = 0</code></li>
+          <li><code>1920 * (-1) = -1920</code></li>
+        </ul>
+
+        <p>Now I add a controlled <code>+2000</code> or <code>-2000</code> in one coefficient position and ask the oracle. If positive probe passes, the coefficient is <code>+1</code>. If negative probe passes, it is <code>-1</code>. If neither passes, it is zero. This is a very clean sign oracle.</p>
+
+<pre><code>secret = []
+for position in range(64):
+    u = [0] * 64
+    u[0] = 1920
+
+    v = [0] * 64
+    v[position] = 2000
+    positive_hit = decapsulation_valid(u, v)
+
+    v[position] = (-2000) % q
+    negative_hit = decapsulation_valid(u, v)
+
+    if positive_hit:
+        secret.append(1)
+    elif negative_hit:
+        secret.append(-1)
+    else:
+        secret.append(0)</code></pre>
+        <p>The full script is here: <a href="solvers/l2_oracle.py">solvers/l2_oracle.py</a>.</p>
+
+        <p>Verification of one recovered secret:</p>
+<pre><code>secret weight: 45 plus: 22 minus: 23
+max centered error: 2
+matches Ring-LWE sample: True</code></pre>
+        <p>This layer was much more pleasant than Layer 1 after I stopped overthinking it. The whole attack is only a threshold leak, but the implementation details can easily confuse you because everything is wrapped inside polynomial ring arithmetic.</p>
+
+        <h2>Layer 3 - Ash Crucible: the black-box cipher that ate my evening</h2>
+        <p>Now the real part.</p>
+
+        <p>Layer 3 was a chosen-plaintext oracle for a two-branch block cipher over the prime field:</p>
+<pre><code>p = 0xf833340da0b262acd6d8602fbdc97673</code></pre>
+        <p>The description said:</p>
+        <ul>
+          <li>7 rounds</li>
+          <li>cube exponent <code>3</code></li>
+          <li>two branches</li>
+          <li>MDS matrix <code>[[1,1],[1,2]]</code></li>
+          <li>round constants are public</li>
+          <li>key is per-session</li>
+          <li>query budget: 256 chosen plaintexts</li>
+        </ul>
+
+        <p>At first this sounds like a normal algebra problem. We know the round constants, we can query plaintext/ciphertext pairs, and the key is only one field element. How hard can it be?</p>
+
+        <p>Very hard, if you do not know exactly where the key enters.</p>
+
+        <h3>My wrong turn museum</h3>
+        <p>My first mistake was assuming that the textual spec was enough. In real cryptanalysis, the exact round ordering matters. These are not the same:</p>
+        <ul>
+          <li>add constant then cube</li>
+          <li>cube then add constant</li>
+          <li>Feistel mixing then affine mixing</li>
+          <li>affine mixing then Feistel mixing</li>
+          <li>key whitening before round 1</li>
+          <li>key whitening after round 7</li>
+          <li>key injected inside every cube</li>
+        </ul>
+
+        <p>I tested an embarrassing number of models. My workspace slowly became a graveyard of filenames like below, and my fav Deepseek AI was probably also angry with me by then:</p>
+<pre><code>l3_search.py
+l3_affine.py
+l3_ring.py
+l3_feistel.py
+l3_sweep.py
+l3_sweep2.py
+l3_poly.sage
+l3_crack.sage
+...</code></pre>
+        <p>Some of the dead ends I remember clearly:</p>
+        <ul>
+          <li>all six orderings of the operations <code>A,S,M</code> (affine add, cube S-box, MDS mix)</li>
+          <li>input whitening and output whitening</li>
+          <li>Feistel variants where the branches swap differently</li>
+          <li>key insertion inside the round instead of only through constants</li>
+          <li>extra affine input/output layers</li>
+          <li>interpreting the two branches as a ring modulo <code>X^2-X-1</code></li>
+          <li>buggy or sequential MDS multiplication</li>
+          <li>permuted round constants</li>
+          <li>MiMC-like variants and key-in-exponent ideas</li>
+        </ul>
+
+        <div class="fail">
+          <p><strong>The frustrating part:</strong> none of these models reproduced the oracle. I was not just failing to recover the key; I was failing to even predict one extra plaintext/ciphertext pair. That is a much stronger signal that the structural model itself was wrong.</p>
+        </div>
+
+        <h3>The control experiment that saved me</h3>
+        <p>After enough failures, I stopped trusting my attack code too. Maybe my symbolic solver was broken. Maybe I made a finite-field mistake. Maybe the GCD step was wrong.</p>
+
+        <p>So I made a synthetic cipher in Sage using one of my guessed structures, encrypted random plaintexts myself, and ran my recovery machinery on that synthetic data. The recovery worked.</p>
+
+        <p>This was a small but important moment. It meant:</p>
+        <blockquote>
+          <p>My algebra tooling was probably fine. My model of the server cipher was wrong.</p>
+        </blockquote>
+
+        <p>That sounds obvious now, but during the struggle it is very easy to keep patching the solver instead of questioning the assumptions. This was the point where I stopped brute-force guessing structures and started measuring the real cipher.</p>
+
+        <h3>Measure, don't guess</h3>
+        <p>The oracle allowed exactly 256 queries. The field is large, but 256 is enough for a classic interpolation measurement.</p>
+
+        <p>I fixed the right branch to zero and queried:</p>
+<pre><code>plaintext(x) = (x, 0),   x = 0,1,2,...,255</code></pre>
+        <p>Then I interpolated the two output branches as polynomials in <code>x</code>.</p>
+
+        <p>The raw outputs were useless at first. Both ciphertext branches interpolated to degree 255. But this is not surprising: with 256 arbitrary points, interpolation can always produce degree up to 255. So degree 255 by itself carried almost no information.</p>
+
+        <p>The breakthrough came when I stopped looking at the raw ciphertext branches and peeled the final linear mixing.</p>
+
+        <p><img class="diagram" src="/2026/12/10/ruet-ctf-obsidian-pentad/images/l3-round.svg" alt="Correct Layer 3 round structure"></p>
+
+        <p>If the final MDS output is:</p>
+<pre><code>C0 = u + v
+C1 = u + 2v</code></pre>
+        <p>then simple subtraction gives:</p>
+<pre><code>2*C0 - C1 = u</code></pre>
+        <p>and in the correct Feistel structure <code>u</code> is just the old right branch <code>b</code>. So I computed:</p>
+<pre><code>A7(x) = 2*C0(x) - C1(x)</code></pre>
+        <p>Now the interpolation result was suddenly beautiful:</p>
+<pre><code>A7 degree: 243
+leading coefficient == 2^364 mod p
+coefficient x^244 == 0</code></pre>
+        <p><img class="diagram" src="/2026/12/10/ruet-ctf-obsidian-pentad/images/l3-degree.svg" alt="Layer 3 degree fingerprint"></p>
+
+        <p>This was the first time the server output looked like a fingerprint instead of noise.</p>
+
+        <h3>The small algebra trick behind the peel</h3>
+        <p>The two MDS outputs are not independent noise. They are linear combinations of the same two intermediate values:</p>
+<pre><code>a_next = u + v
+b_next = u + 2v</code></pre>
+        <p>So we can invert the mixing with only subtraction:</p>
+<pre><code>2*a_next - b_next = u = b
+b_next - a_next = v = a + (b + c_r)^3</code></pre>
+        <p>Applying the same relation one round earlier also gives:</p>
+<pre><code>a_r = (b_r + b_(r-1)) / 2</code></pre>
+        <p>Substitute that into the round equation and the two-branch cipher collapses into one single-branch recurrence:</p>
+<pre><code>b_(r+1) = 2*b_r + b_(r-1) + 2*(b_r + c_r)^3</code></pre>
+        <p>This recurrence is the real explanation of the degree measurement. The cubed term dominates, so the degree triples after the cascade starts. It also explains why the leading coefficient follows such a strict power-of-two exponent pattern. Once I saw both the degree and the leading coefficient match, I stopped searching random structures and committed to this model.</p>
+
+        <h3>Why degree 243 mattered</h3>
+        <p>The correct round is:</p>
+<pre><code>u = b
+v = a + (b + c_r)^3
+
+a_next = u + v
+b_next = u + 2*v</code></pre>
+        <p>For input <code>(x,0)</code>, the first right branch is basically a degree-1 polynomial. After that, every round cubes the dominant term, so the degree roughly triples each round:</p>
+<pre><code>1 -&gt; 3 -&gt; 9 -&gt; 27 -&gt; 81 -&gt; 243</code></pre>
+        <p>So degree <code>243 = 3^5</code> exactly matched the expected algebraic growth after the linear peel.</p>
+
+        <p>The “only five cubings, even though there are seven rounds” part confused me at first. The reason is simple once you see it: in the first round the variable <code>x</code> is in the left branch, while the cubed input is the right branch, which I fixed to zero. So round one only creates a degree-1 polynomial in <code>x</code>; the real cubing cascade starts after that. Also, peeling the last MDS exposes the state before the final round core. That is why the fingerprint is <code>3^5</code>, not a careless “seven rounds means degree 3^7” guess.</p>
+
+        <p>The leading coefficient was even better. If the leading coefficient of <code>b_r</code> is <code>2^e</code>, cubing makes the exponent multiply by 3 and the outer doubling adds 1:</p>
+<pre><code>e_(r+1) = 1 + 3*e_r
+
+1, 4, 13, 40, 121, 364</code></pre>
+        <p>Thus the leading coefficient of the degree-243 term should be:</p>
+<pre><code>2^364 mod p</code></pre>
+        <p>And it was exactly that. Not approximately. Not close. Exactly. :")</p>
+
+        <p>bingooo. This was the first moment where I felt, yes, finally the cipher is confessing.</p>
+
+        <div class="win">
+          <p><strong>This was the correct path.</strong> The server was not doing one of my weird guessed variants. The key injection was simple: <code>c_r = K + rc_r</code>, with no input whitening and no output whitening. The hard part was finding the exact Feistel/MDS arrangement and peeling it correctly.</p>
+        </div>
+
+        <p><img src="/2026/12/10/ruet-ctf-obsidian-pentad/images/terminal-layer3.png" alt="Terminal showing Layer 3 degree fingerprint and recovered key"></p>
+
+        <h3>From structure to key recovery</h3>
+        <p>Once the structure was correct, key recovery became almost disappointingly clean.</p>
+
+        <p>I took one plaintext/ciphertext pair and encrypted symbolically with unknown key <code>K</code>. Because the whole cipher is algebraic, the predicted ciphertext branches are polynomials in <code>K</code>. If the real output branch is <code>C0</code>, then the correct key is a root of:</p>
+<pre><code>f0(K) = predicted_C0(K) - actual_C0</code></pre>
+        <p>The same key is also a root of the other branch:</p>
+<pre><code>g0(K) = predicted_C1(K) - actual_C1</code></pre>
+        <p>So the correct key is a common root of both polynomials. In a field, we can compute:</p>
+<pre><code>gcd(f0(K), g0(K))</code></pre>
+        <p>The common roots are the key candidates. Then I tested candidates against several extra oracle pairs to avoid accidental false positives.</p>
+
+        <p>Solver:</p>
+<pre><code>import json
+
+p = 0xf833340da0b262acd6d8602fbdc97673
+F = GF(p)
+round_constants = [F(x) for x in [
+    0xbada6384cdacafcfb26b6321a8e13c9c,
+    0xf187ceb5c11054ed2f5f8507ca13e810,
+    0x8e3498dd73363515f29fcbb8ac1b74d0,
+    0x28473994cbfc731b332731620ebd1d33,
+    0x686373d2aa44f3e5f71e321268f3573b,
+    0x4b96ae377c28f2782ad8730a94b69956,
+    0xcd34a3697bcfae93b35f391d7d5d3a06,
+]]
+
+# pairs are rows [plain_left, plain_right, cipher_left, cipher_right]
+pairs = json.load(open(&quot;l3_pairs.json&quot;))
+first = pairs[0]
+P = (F(first[0]), F(first[1]))
+C = (F(first[2]), F(first[3]))
+
+R.&lt;K&gt; = PolynomialRing(F)
+
+def encrypt_round(a, b, key, rc):
+    v = a + (b + key + rc)^3
+    return b + v, b + 2*v
+
+def encrypt_with_key(a, b, key):
+    for rc in round_constants:
+        a, b = encrypt_round(a, b, key, rc)
+    return a, b
+
+# Build the two output polynomials in the unknown key K.
+a, b = R(P[0]), R(P[1])
+for rc in round_constants:
+    a, b = encrypt_round(a, b, K, rc)
+
+f_left = a - C[0]
+f_right = b - C[1]
+common = f_left.gcd(f_right)
+assert common.degree() &gt;= 1
+
+for root, _ in common.roots():
+    good = True
+    for plain_left, plain_right, cipher_left, cipher_right in pairs[1:]:
+        out = encrypt_with_key(F(plain_left), F(plain_right), root)
+        if out != (F(cipher_left), F(cipher_right)):
+            good = False
+            break
+    if good:
+        print(&quot;recovered Layer 3 key:&quot;, hex(int(root)))
+        break</code></pre>
+        <p>The full file is here: <a href="solvers/l3_key_recovery.sage">solvers/l3_key_recovery.sage</a>.</p>
+
+        <p>Output from the successful session, haaahaaa finally:</p>
+<pre><code>RECOVERED: K+rc none none K= 0xadfd709e32047b7bd36f2676483a79a0
+layer 3 submit status: solved</code></pre>
+        <p>This is why I like this challenge. The final exploit is short, but the road to understand <em>which short exploit</em> was not short at all.</p>
+
+        <h3>Was this a cube attack?</h3>
+        <p>Not exactly. It is related in spirit to cube attacks and higher-order degree analysis because I measured the algebraic degree of a black-box cipher. But a classical cube attack usually works over boolean variables in <code>GF(2)</code>, sums over selected input cubes, and recovers linear or low-degree key equations.</p>
+
+        <p>This solve was closer to:</p>
+        <ol>
+          <li>interpolation attack / low-degree cipher analysis,</li>
+          <li>higher-order degree measurement,</li>
+          <li>structural identification by an exact leading-coefficient fingerprint,</li>
+          <li>symbolic key recovery using polynomial GCD.</li>
+        </ol>
+
+        <p>Related papers worth reading:</p>
+        <ul>
+          <li><a href="https://link.springer.com/content/pdf/10.1007/s00145-001-0003-x.pdf">Jakobsen and Knudsen - Attacks on Block Ciphers of Low Algebraic Degree</a></li>
+          <li><a href="https://eprint.iacr.org/2008/385">Dinur and Shamir - Cube Attacks on Tweakable Black Box Polynomials</a></li>
+        </ul>
+
+        <h2>Layer 4 - Twin Monolith: Gaussian-integer RSA with masked prime bits</h2>
+        <p>Layer 4 looked like RSA, but instead of normal integers the decryption happened in Gaussian integers modulo <code>N</code>. A Gaussian integer is a number like:</p>
+<pre><code>a + bi,   where i^2 = -1</code></pre>
+        <p>The public modulus was around 511 bits. The server also leaked <code>p_masked</code>: most bits of one prime factor, but with two unknown windows:</p>
+<pre><code>unknown window 1: 24 bits at offset 40
+unknown window 2: 24 bits at offset 148</code></pre>
+        <p>That means we know most of <code>p</code>, but 48 bits are missing. Bruteforcing <code>2^48</code> possibilities is not fun. This is exactly the type of problem solved by multivariate small-root lattice methods.</p>
+
+        <p>I used the Herrmann-May multivariate modular small roots implementation from the public <a href="https://github.com/jvdsn/crypto-attacks">jvdsn/crypto-attacks</a> repository. The polynomial is simple:</p>
+<pre><code># unknown x0: 24 bits at offset 40
+# unknown x1: 24 bits at offset 148
+polynomial = p_masked + x0 * 2^40 + x1 * 2^148
+
+for roots in herrmann_may_multivariate.modular_multivariate(
+    polynomial, N, m=3, t=1, bounds=(2^24, 2^24)
+):
+    p = int(polynomial(*roots))
+    if 1 &lt; p &lt; N and N % p == 0:
+        q = N // p
+        break
+
+lam = lcm(p^2 - 1, q^2 - 1)
+d = inverse_mod(65537, lam)
+m = ciphertext^d      # exponentiation in Z[i] / N Z[i]</code></pre>
+        <p>The full script is here: <a href="solvers/l4_gaussian_rsa.sage">solvers/l4_gaussian_rsa.sage</a>.</p>
+
+        <p>After lattice reduction, the missing windows were recovered and the factorization verified:</p>
+<pre><code>p = 0xb79bd01467bb7d8b597f5296a712f4b0a8e6173fb5af4c1d885c8679bdf98a4f
+q = 0xabc3b05847edd96911b178520c5361ccfaf9bff95c72fecd423f10c680172e0f</code></pre>
+        <p>For this Gaussian RSA variant, because <code>p,q = 3 mod 4</code>, the correct exponent modulus was:</p>
+<pre><code>lambda = lcm(p^2 - 1, q^2 - 1)
+d = e^-1 mod lambda</code></pre>
+        <p>Then decryption is exponentiation in the Gaussian integer ring. Finally I checked the result by re-encrypting:</p>
+<pre><code>m^e mod N == c   -&gt; True</code></pre>
+        <p>Related paper:</p>
+        <ul>
+          <li><a href="https://informatik.rub.de/wp-content/uploads/2022/01/ac08_divisor.pdf">Herrmann and May - Solving Linear Equations Modulo Divisors: On Factoring Given Any Bits</a></li>
+        </ul>
+
+        <h2>Layer 5 - Obsidian Crown: two Schnorr sessions, one forgery</h2>
+        <p>The final layer was a Schnorr-like signing oracle. The server let me open many signing sessions:</p>
+        <ul>
+          <li><code>/open</code> returns a commitment <code>R = kG</code></li>
+          <li><code>/respond</code> accepts a challenge <code>c</code> and returns <code>s = k + c*x</code></li>
+          <li><code>/forge</code> checks a signature for a fixed target message</li>
+        </ul>
+
+        <p>The obvious attack is to ask the oracle for the exact verification challenge and replay the answer. The authors knew this, so direct single-session replay was rejected:</p>
+<pre><code>Direct single-session replay is not accepted</code></pre>
+        <p>But the oracle still allowed concurrent sessions. That was the real bug.</p>
+
+        <h3>The annoying undocumented part</h3>
+        <p>I lost time here because the exact hash input was not documented. I tested many combinations: x-only, x/y order, compressed/uncompressed encodings, message first, key first, domain separator or no separator, and so on. In total it was around 1500-2000 candidate forms. This part was honestly not deep cryptography; it was serialization guessing.</p>
+
+        <p>After a stupid amount of trial and error, the formula that finally worked was:</p>
+<pre><code>c* = SHA256(
+    b&quot;OBSIDIAN-PENTAD-L5:&quot;
+    || R_x || R_y
+    || X_x || X_y
+    || target_message
+) mod q</code></pre>
+        <p>All coordinates are fixed 32-byte big-endian values. The order is exactly commitment first, then public key, then message. This is a good lesson: domain separation is useful, but if it is hidden and the API behavior depends on it, the public spec should say it.</p>
+
+        <h3>The actual exploit</h3>
+        <p>Once the challenge hash was known, the exploit was beautifully simple.</p>
+
+        <p><img class="diagram" src="/2026/12/10/ruet-ctf-obsidian-pentad/images/l5-schnorr.svg" alt="Two-session Schnorr forgery diagram"></p>
+
+        <ol>
+          <li>Open signing session A and receive <code>R_A = k_A G</code>.</li>
+          <li>Open signing session B and receive <code>R_B = k_B G</code>.</li>
+          <li>Choose the fresh combined commitment <code>R* = R_A + R_B</code>.</li>
+          <li>Compute the real verification challenge <code>c*</code> for <code>R*</code>.</li>
+          <li>Ask session A with challenge <code>0</code>. It returns <code>s_A = k_A</code>.</li>
+          <li>Ask session B with challenge <code>c*</code>. It returns <code>s_B = k_B + c*x</code>.</li>
+          <li>Send <code>(R*, s_A+s_B)</code> as the forgery.</li>
+        </ol>
+
+        <p>The verification equation works:</p>
+<pre><code>s* = s_A + s_B
+   = k_A + (k_B + c*x)
+   = (k_A + k_B) + c*x
+
+s*G = (k_A + k_B)G + c*X
+    = R_A + R_B + c*X
+    = R* + c*X</code></pre>
+        <p>Because <code>R*</code> is not a direct copy of either single commitment, the anti-replay check misses it. This is related in spirit to concurrent signing/ROS-style attacks, although this instance is much simpler than implementing the full ROS attack.</p>
+
+<pre><code>A = open_signing_session()
+B = open_signing_session()
+
+RA = point_from_json(A[&quot;commitment&quot;])
+RB = point_from_json(B[&quot;commitment&quot;])
+R_star = point_add(RA, RB)
+c_star = forge_challenge(R_star, public_key, message)
+
+# s_A = k_A + 0*x and s_B = k_B + c*x.
+s_A = respond(A[&quot;signing_session_id&quot;], 0)
+s_B = respond(B[&quot;signing_session_id&quot;], c_star)
+s_star = (s_A + s_B) % q</code></pre>
+        <p>The full exploit is here: <a href="solvers/l5_two_session_forge.py">solvers/l5_two_session_forge.py</a>.</p>
+
+        <p>Related paper for the deeper version of this class of bug:</p>
+        <ul>
+          <li><a href="https://eprint.iacr.org/2020/945">Benhamouda et al. - On the (In)security of ROS</a></li>
+        </ul>
+
+        <h2>Final result</h2>
+        <p>After the Layer 5 forgery was accepted, the server returned:</p>
+<pre><code>{
+  &quot;status&quot;: &quot;solved&quot;,
+  &quot;layer&quot;: 5,
+  &quot;completed_layers&quot;: [1, 2, 3, 4, 5],
+  &quot;accumulator&quot;: &quot;9493b8820a83140b4c0522371ce6d71a53bdc5861b21b719558d495a125d6601&quot;,
+  &quot;flag&quot;: &quot;RUETCTF{TH3_D00MSD4Y_PR0T0C0L_H45_B33N_4CT1V4T3D}&quot;
+}</code></pre>
+        <p>By this point I was honestly too tired to trust my own notes. Since I had solved the layers across multiple sessions, I ran one small local sanity script over the saved artifacts to make sure I did not accidentally mix an old Layer 4 factor with a new Layer 3 key or something stupid like that. It just rechecked the saved outputs before I wrote the final version.</p>
+
+        <p><img src="/2026/12/10/ruet-ctf-obsidian-pentad/images/terminal-final-check.png" alt="qterminal showing final sanity check"></p>
+        <p class="caption">The script is kept with the post as <a href="solvers/verify_local.sage">solvers/verify_local.sage</a>.</p>
+
+        <h2>What I learned</h2>
+        <p>The biggest lesson was from Layer 3: when a black-box cryptographic system does not match your model, do not keep blindly patching the same equations. Build a control experiment. If your machinery solves a synthetic instance of your guessed model but fails on the server, the problem is probably the model.</p>
+
+        <p>The second lesson is that exact numbers matter. Degree 243 was already suspicious, but the exact leading coefficient <code>2^364</code> was the moment the correct structure basically confessed. Random wrong models do not accidentally produce that kind of fingerprint.</p>
+
+        <p>Overall this was a really fun challenge. Painful, yes. But fun. Thanks to the RUET CTF organizers and challenge author for making something deeper than the usual “here is RSA with small e” crypto menu.</p>
+
+        <h2>Files</h2>
+        <ul>
+          <li><a href="solvers/l1_hnp.sage">l1_hnp.sage</a> - Layer 1 HNP lattice recovery</li>
+          <li><a href="solvers/l2_oracle.py">l2_oracle.py</a> - Layer 2 threshold oracle recovery</li>
+          <li><a href="solvers/l3_key_recovery.sage">l3_key_recovery.sage</a> - Layer 3 symbolic GCD key recovery</li>
+          <li><a href="solvers/l4_gaussian_rsa.sage">l4_gaussian_rsa.sage</a> - Layer 4 small roots and Gaussian RSA decryption</li>
+          <li><a href="solvers/l5_two_session_forge.py">l5_two_session_forge.py</a> - Layer 5 two-session Schnorr forgery</li>
+          <li><a href="solvers/verify_local.sage">verify_local.sage</a> - small local sanity-check script</li>
+        </ul>
+
+        <h2>Final flag</h2>
+        <p><code>RUETCTF{TH3_D00MSD4Y_PR0T0C0L_H45_B33N_4CT1V4T3D}</code></p>
+      </div>
+    </article>
+  </div>
+</body>
+</html>
